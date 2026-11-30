@@ -1,0 +1,140 @@
+name: lab-servicos
+services:
+ # ---------- Interface de gerenciamento (Portainer) ----------
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: lab-portainer
+    command: -H unix:///var/run/docker.sock
+    ports:
+      - "9443:9443"
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.50
+        ipv6_address: 2001:db8:30::50
+    restart: unless-stopped
+ # ---------- Cliente de diagnóstico (netshoot) ----------
+  cliente:
+    build:
+      context: ./cliente
+      dockerfile: Dockerfile
+    image: lab-cliente:local
+    container_name: lab-cliente
+    dns:
+      - 172.30.0.10
+      - 1.1.1.1
+    stdin_open: true
+    tty: true
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.100
+        ipv6_address: 2001:db8:30::100
+    restart: unless-stopped
+ # ---------- Servidor DNS (BIND9) ----------
+  dns:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: lab-dns
+    ports:
+      - "5354:53/tcp"
+      - "5354:53/udp"
+    volumes:
+      - ./dns:/etc/bind:ro
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.10
+        ipv6_address: 2001:db8:30::10
+    restart: unless-stopped
+ # ---------- Servidor web (Nginx) ----------
+  web:
+    image: nginx:1.27-alpine
+    container_name: lab-web
+    ports:
+      - "8080:80"
+      - "8443:443"
+      - "8081:8080"
+    volumes:
+      - ./web/conf.d:/etc/nginx/conf.d:ro
+      - ./web/certs:/etc/nginx/certs:ro
+      - ./web/html:/usr/share/nginx/html:ro
+      - ./ftp/data/uploads:/var/www/uploads:ro
+      - ./web/logs:/var/log/nginx
+    dns:
+      - 172.30.0.10
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.20
+        ipv6_address: 2001:db8:30::20
+    depends_on:
+      - api
+    restart: unless-stopped
+ # ---------- Backend do proxy reverso ----------
+  api:
+    image: nginx:1.27-alpine
+    container_name: lab-api
+    volumes:
+      - ./web/api:/usr/share/nginx/html:ro
+    dns:
+      - 172.30.0.10
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.21
+        ipv6_address: 2001:db8:30::21
+    restart: unless-stopped
+ # ---------- Servidor FTP / FTPS ----------
+  ftp:
+    build:
+      context: ./ftp
+      dockerfile: Dockerfile.vsftpd
+    container_name: lab-ftp
+    init: true
+    environment:
+      LAB_PASSWORD: ${LAB_PASSWORD:?Configure LAB_PASSWORD in .env}
+    ports:
+      - "2121:21"
+      - "30000-30005:30000-30005"
+    volumes:
+      - ./ftp/vsftpd.conf:/etc/vsftpd/vsftpd.conf:ro
+      - ./ftp/certs:/etc/ssl/private:ro
+      - ./ftp/data:/home/aluno
+    dns:
+      - 172.30.0.10
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.30
+        ipv6_address: 2001:db8:30::30
+    restart: unless-stopped
+ # ---------- Servidor SFTP / SCP ----------
+  sftp:
+    build:
+      context: ./ftp
+      dockerfile: Dockerfile.sftp
+    container_name: lab-sftp
+    environment:
+      LAB_PASSWORD: ${LAB_PASSWORD:?Configure LAB_PASSWORD in .env}
+    ports:
+      - "2222:22"
+    volumes:
+      - ./ftp/data:/home/aluno
+    dns:
+      - 172.30.0.10
+    networks:
+      labnet:
+        ipv4_address: 172.30.0.31
+        ipv6_address: 2001:db8:30::31
+    restart: unless-stopped
+volumes:
+    portainer_data:
+networks:
+    labnet:
+      driver: bridge
+      enable_ipv6: true
+      ipam:
+        config:
+          - subnet: 172.30.0.0/24
+            gateway: 172.30.0.1
+          # IPv6 prefix for the isolated lab network; matches the DNS AAAA records.
+          - subnet: 2001:db8:30::/64
+            gateway: 2001:db8:30::1

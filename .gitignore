@@ -1,0 +1,22 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.crt
+**/*.cer
+**/.htpasswd
+dns/rndc.key*
+
+# Runtime data
+web/logs/*
+!web/logs/.gitkeep
+ftp/data/uploads/*
+!ftp/data/uploads/.gitkeep
+
+# Local editor and OS files
+.DS_Store
+.vscode/
