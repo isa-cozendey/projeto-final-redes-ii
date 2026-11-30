@@ -1,0 +1,19 @@
+$TTL 3600
+$ORIGIN 0.30.172.in-addr.arpa.
+@ IN SOA dns.angelcorp.com.br. admin.angelcorp.com.br. (
+ 2026112901 ; serial
+ 3600 ; refresh
+ 900 ; retry
+ 604800 ; expire
+ 3600 ; negative TTL
+ )
+@ IN NS dns.angelcorp.com.br.
+10 IN PTR dns.angelcorp.com.br.
+20 IN PTR www.angelcorp.com.br.
+25 IN PTR smtp.angelcorp.com.br.
+26 IN PTR imap.angelcorp.com.br.
+30 IN PTR ftp.angelcorp.com.br.
+31 IN PTR sftp.angelcorp.com.br.
+50 IN PTR portainer.angelcorp.com.br.
+100 IN PTR cliente.angelcorp.com.br.
+; End of reverse records.
