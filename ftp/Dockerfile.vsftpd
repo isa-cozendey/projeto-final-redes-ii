@@ -1,0 +1,9 @@
+FROM alpine:3.20
+
+RUN apk add --no-cache vsftpd \
+    && adduser -D -h /home/aluno -s /sbin/nologin aluno \
+    && echo '/sbin/nologin' >> /etc/shells
+
+EXPOSE 21 30000-30005
+
+CMD ["sh", "-c", "printf 'aluno:%s\\n' \"${LAB_PASSWORD:?Configure LAB_PASSWORD in .env}\" | chpasswd && mkdir -p /var/run/vsftpd/empty && cp /etc/vsftpd/vsftpd.conf /run/vsftpd.conf && chown root:root /run/vsftpd.conf && chmod 600 /run/vsftpd.conf && exec vsftpd /run/vsftpd.conf"]

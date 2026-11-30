@@ -1,0 +1,12 @@
+FROM alpine:3.20
+
+RUN apk add --no-cache openssh \
+    && adduser -D -h /home/aluno -s /bin/sh aluno \
+    && mkdir -p /home/aluno/uploads \
+    && ssh-keygen -A
+
+COPY sshd_config /etc/ssh/sshd_config
+
+EXPOSE 22
+
+CMD ["sh", "-c", "printf 'aluno:%s\\n' \"${LAB_PASSWORD:?Configure LAB_PASSWORD in .env}\" | chpasswd && exec /usr/sbin/sshd -D -e"]
