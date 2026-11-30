@@ -1,0 +1,47 @@
+body.official {
+ font-family: Arial, sans-serif;
+ text-align: center;
+ margin-top: 60px;
+ background: #f0f8ff;
+}
+
+.official h1 {
+ color: #0056b3;
+}
+
+.official p {
+ color: #333;
+}
+
+body.intranet1 {
+ font-family: Arial, sans-serif;
+ text-align: center;
+ margin-top: 60px;
+ background: #fffacd;
+}
+
+.intranet1 h1 {
+ color: #d2691e;
+}
+
+body.intranet2 {
+ font-family: Arial, sans-serif;
+ text-align: center;
+ margin-top: 60px;
+ background: #e6e6fa;
+}
+
+.intranet2 h1 {
+ color: #4b0082;
+}
+
+body.backend {
+ font-family: monospace;
+ margin-top: 60px;
+ text-align: center;
+ background: #f5f5f5;
+}
+
+.backend h1 {
+ color: #2e8b57;
+}
